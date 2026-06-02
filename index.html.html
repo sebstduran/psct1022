@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Diagnóstica · PSCT102 · U. Autónoma de Chile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --gray-50: #F8F7F4;
+    --gray-100: #EDECE8;
+    --gray-200: #D5D3CC;
+    --gray-400: #9C9A92;
+    --gray-600: #5F5D56;
+    --gray-900: #1C1B18;
+    --white: #FFFFFF;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-100);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-header .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--gray-900);
+    letter-spacing: -.01em;
+  }
+  .site-header .course-tag {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    padding: 3px 10px;
+    border-radius: 99px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 28px; font-weight: 400; color: var(--gray-900); margin-bottom: 6px; letter-spacing: -.02em; }
+  .page-sub { font-size: 13px; color: var(--gray-400); margin-bottom: 2rem; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: .875rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s;
+  }
+
+  /* ── LANDING ── */
+  .landing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .landing-card {
+    background: var(--white);
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-xl);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .landing-card:hover { border-color: var(--purple); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .landing-card.teacher:hover { border-color: var(--teal); }
+  .lc-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 14px;
+  }
+  .lc-icon.purple { background: var(--purple-light); color: var(--purple); }
+  .lc-icon.teal { background: var(--teal-light); color: var(--teal); }
+  .lc-title { font-size: 15px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .lc-sub { font-size: 12px; color: var(--gray-400); line-height: 1.4; }
+
+  .intro-box {
+    background: var(--purple-light);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+    border-left: 4px solid var(--purple);
+  }
+  .intro-box p { font-size: 13px; color: var(--purple-dark); line-height: 1.6; }
+  .intro-box strong { font-weight: 600; }
+
+  /* ── PROGRESS ── */
+  .progress-section { margin-bottom: 1.5rem; }
+  .progress-track { height: 4px; background: var(--gray-100); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .progress-fill { height: 4px; background: var(--purple); border-radius: 99px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+  .progress-label { font-size: 12px; color: var(--gray-400); display: flex; justify-content: space-between; }
+
+  /* ── QUESTION CARD ── */
+  .q-num { font-size: 11px; font-weight: 600; color: var(--purple); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .q-cat-pill { background: var(--purple-light); color: var(--purple-dark); font-size: 10px; padding: 2px 8px; border-radius: 99px; font-weight: 600; letter-spacing: .03em; }
+  .q-text { font-size: 15px; font-weight: 500; color: var(--gray-900); margin-bottom: 1rem; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 7px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 13px; color: var(--gray-900);
+    line-height: 1.4;
+    transition: background .12s, border-color .12s;
+    user-select: none;
+  }
+  .option:hover { background: var(--gray-50); border-color: var(--gray-200); }
+  .option.selected { background: var(--purple-light); border-color: var(--purple); }
+  .option-letter { font-size: 11px; font-weight: 700; color: var(--purple); flex-shrink: 0; margin-top: 1px; width: 16px; }
+
+  /* ── FORM INPUTS ── */
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 10px 14px;
+    font-size: 14px; font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: var(--white);
+    color: var(--gray-900);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .field input:focus { border-color: var(--purple); }
+  .field .hint { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    display: block; width: 100%;
+    padding: 12px; background: var(--purple);
+    color: white; border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px; font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+    letter-spacing: .01em;
+  }
+  .btn-primary:hover { background: var(--purple-dark); }
+  .btn-primary:active { transform: scale(.99); }
+  .btn-secondary {
+    display: block; width: 100%;
+    padding: 10px;
+    background: transparent; color: var(--gray-400);
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-md);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background .12s, color .12s;
+  }
+  .btn-secondary:hover { background: var(--gray-50); color: var(--gray-600); }
+  .warning-msg { font-size: 12px; color: var(--amber); margin-top: 8px; text-align: center; display: none; }
+
+  /* ── METRICS ── */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .metric { background: var(--gray-50); border-radius: var(--radius-md); padding: .875rem; text-align: center; }
+  .metric .m-label { font-size: 11px; color: var(--gray-400); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .metric .m-value { font-size: 24px; font-weight: 600; color: var(--gray-900); }
+  .m-value.good { color: var(--teal); }
+  .m-value.mid { color: var(--amber); }
+  .m-value.low { color: var(--red); }
+
+  /* ── BADGES ── */
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; margin-bottom: .75rem; }
+  .badge-alto { background: var(--teal-light); color: #085041; }
+  .badge-medio { background: var(--amber-light); color: #633806; }
+  .badge-inicio { background: var(--red-light); color: #791F1F; }
+  .badge-u1 { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-u2 { background: var(--teal-light); color: #085041; }
+  .badge-u3 { background: var(--coral-light); color: #712B13; }
+
+  /* ── NIVEL DESC ── */
+  .nivel-desc { font-size: 13px; color: var(--gray-600); line-height: 1.7; background: var(--gray-50); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 1.5rem; }
+
+  /* ── BARS ── */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { font-size: 11px; color: var(--gray-400); width: 140px; flex-shrink: 0; text-align: right; line-height: 1.3; }
+  .bar-track { flex: 1; background: var(--gray-100); border-radius: 99px; height: 18px; overflow: hidden; }
+  .bar-fill { height: 18px; border-radius: 99px; min-width: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .bar-val { font-size: 10px; font-weight: 700; color: white; }
+
+  /* ── REVIEW LIST ── */
+  .review-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+  .review-item:last-child { border-bottom: none; }
+  .r-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .r-icon.ok { color: var(--teal); }
+  .r-icon.no { color: var(--red); }
+  .r-text { color: var(--gray-900); line-height: 1.4; flex: 1; }
+  .r-meta { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+  /* ── TABS ── */
+  .tab-bar { display: flex; gap: 2px; border-bottom: 1.5px solid var(--gray-100); margin-bottom: 1.5rem; overflow-x: auto; }
+  .tab { padding: 8px 14px; font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; background: none; color: var(--gray-400); border-bottom: 2px solid transparent; margin-bottom: -1.5px; white-space: nowrap; transition: color .15s; }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab:hover { color: var(--gray-600); }
+
+  /* ── STUDENT ROW ── */
+  .st-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+  .st-row:last-child { border-bottom: none; }
+  .st-name { font-size: 14px; font-weight: 500; color: var(--gray-900); }
+  .st-meta { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+  .st-pct { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-right: 8px; }
+
+  /* ── REC ITEMS ── */
+  .rec-item { padding: 12px 14px; background: var(--gray-50); border-radius: var(--radius-md); margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; border-left: 3px solid var(--purple); }
+  .rec-item.warn { border-left-color: var(--amber); }
+  .rec-item.ok { border-left-color: var(--teal); }
+  .rec-item.coral { border-left-color: var(--coral); }
+  .rec-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 3px; }
+  .rec-body { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+  .rec-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── UNIT CARD ── */
+  .unit-card { border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 12px; border: 1px solid var(--gray-100); background: var(--white); }
+  .unit-card.u1 { border-top: 3px solid var(--purple); }
+  .unit-card.u2 { border-top: 3px solid var(--teal); }
+  .unit-card.u3 { border-top: 3px solid var(--coral); }
+  .unit-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin: 8px 0 4px; }
+  .unit-meta { font-size: 12px; color: var(--gray-400); margin-bottom: 8px; }
+  .unit-field { font-size: 12px; color: var(--gray-600); margin-bottom: 6px; line-height: 1.5; }
+  .unit-field strong { color: var(--gray-900); font-weight: 600; }
+  .unit-proyeccion { font-size: 12px; background: var(--purple-light); border-radius: var(--radius-sm); padding: 9px 12px; color: var(--purple-dark); line-height: 1.6; margin-top: 10px; }
+  .unit-proyeccion.u2p { background: var(--teal-light); color: #085041; }
+  .unit-proyeccion.u3p { background: var(--coral-light); color: #712B13; }
+
+  /* ── QR HINT ── */
+  .qr-hint { font-size: 12px; color: var(--gray-400); text-align: center; margin-top: 1.5rem; padding: 12px; border: 1px dashed var(--gray-200); border-radius: var(--radius-md); }
+
+  /* ── CHART WRAPPERS ── */
+  .chart-wrap { position: relative; width: 100%; margin-bottom: 1.5rem; }
+
+  /* ── LOGIN ERROR ── */
+  .login-error { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+
+  /* ── SECTION TITLE ── */
+  .section-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 10px; }
+
+  /* ── INFO BOX ── */
+  .info-box { background: var(--amber-light); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 1rem; font-size: 12px; color: #633806; line-height: 1.6; }
+  .info-box strong { font-weight: 600; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-400); }
+  .empty-state .e-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; line-height: 1.6; }
+
+  @media (max-width: 480px) {
+    .landing-grid { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .bar-label { width: 100px; }
+    .page { padding: 1.25rem .875rem 3rem; }
+    .page-title { font-size: 22px; }
+  }
+
+  /* ── FADE IN ── */
+  .fade-in { animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── FOOTER ── */
+  .site-footer { text-align: center; padding: 1.5rem; font-size: 11px; color: var(--gray-200); border-top: 1px solid var(--gray-100); background: var(--white); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="logo">PSCT102</span>
+  <span class="course-tag">U. Autónoma de Chile</span>
+</header>
+
+<!-- ══ LANDING ══ -->
+<div id="landing" class="page fade-in">
+  <p class="page-title">Evaluación<br>diagnóstica</p>
+  <p class="page-sub">Fundamentos Socioculturales de la Psicología · Unidad 1</p>
+
+  <div class="intro-box">
+    <p>Esta evaluación es de carácter <strong>diagnóstico</strong> — no tiene nota. Su propósito es conocer tus conocimientos previos para que el/la docente pueda apoyarte mejor durante el semestre.</p>
+  </div>
+
+  <div class="landing-grid">
+    <div class="landing-card" onclick="goStudent()">
+      <div class="lc-icon purple">👤</div>
+      <div class="lc-title">Soy estudiante</div>
+      <div class="lc-sub">Responder la evaluación diagnóstica</div>
+    </div>
+    <div class="landing-card teacher" onclick="goTeacher()">
+      <div class="lc-icon teal">📊</div>
+      <div class="lc-title">Soy docente</div>
+      <div class="lc-sub">Dashboard del curso con análisis y recomendaciones</div>
+    </div>
+  </div>
+
+  <div class="qr-hint">
+    Comparte esta página con tus estudiantes vía QR o copiando la URL del navegador
+  </div>
+</div>
+
+<!-- ══ STUDENT QUIZ ══ -->
+<div id="student-view" class="page fade-in hidden">
+  <p class="page-title">Diagnóstico</p>
+  <p class="page-sub">PSCT102 · 19 preguntas · Sin nota</p>
+
+  <div class="card">
+    <div class="field">
+      <label>Tu nombre completo</label>
+      <input type="text" id="st-name" placeholder="Ej: María González Pérez" autocomplete="name">
+      <div class="hint">Opcional — ayuda al/la docente a identificarte en el dashboard</div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-track"><div class="progress-fill" id="st-prog" style="width:0%"></div></div>
+    <div class="progress-label">
+      <span>Progreso</span>
+      <span><span id="st-ans-count">0</span> de 19 respondidas</span>
+    </div>
+  </div>
+
+  <div id="st-questions"></div>
+
+  <p class="warning-msg" id="st-warn">⚠ Responde todas las preguntas antes de continuar.</p>
+  <button class="btn-primary" onclick="submitStudent()">Enviar respuestas →</button>
+  <button class="btn-secondary" onclick="showLanding()">← Volver</button>
+</div>
+
+<!-- ══ STUDENT RESULTS ══ -->
+<div id="student-results" class="page fade-in hidden">
+  <p class="page-title" id="sr-title">Tus resultados</p>
+  <p class="page-sub">Evaluación diagnóstica · PSCT102 · Unidad 1</p>
+
+  <div class="metric-grid">
+    <div class="metric"><div class="m-label">Correctas</div><div class="m-value" id="sr-c">0</div></div>
+    <div class="metric"><div class="m-label">Incorrectas</div><div class="m-value" id="sr-i">0</div></div>
+    <div class="metric"><div class="m-label">Total</div><div class="m-value">19</div></div>
+    <div class="metric"><div class="m-label">Puntaje</div><div class="m-value" id="sr-p">0%</div></div>
+  </div>
+
+  <div style="margin-bottom:1.5rem">
+    <div class="section-title">Nivel de conocimiento previo</div>
+    <span class="badge" id="sr-badge"></span>
+    <div class="nivel-desc" id="sr-desc"></div>
+  </div>
+
+  <div style="margin-bottom:1.5rem">
+    <div class="section-title">Desempeño por categoría</div>
+    <div id="sr-chart"></div>
+  </div>
+
+  <div>
+    <div class="section-title">Revisión por pregunta</div>
+    <div id="sr-detail"></div>
+  </div>
+
+  <button class="btn-secondary" style="margin-top:1.5rem" onclick="showLanding()">← Volver al inicio</button>
+</div>
+
+<!-- ══ TEACHER LOGIN ══ -->
+<div id="teacher-login" class="page fade-in hidden">
+  <p class="page-title">Acceso docente</p>
+  <p class="page-sub">PSCT102 · Dashboard del curso</p>
+
+  <div class="card">
+    <div class="field" style="margin-bottom:0">
+      <label>Código docente</label>
+      <input type="password" id="t-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkTeacher()">
+      <div class="login-error" id="t-err">Código incorrecto. Inténtalo nuevamente.</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="checkTeacher()">Entrar al dashboard →</button>
+  <button class="btn-secondary" onclick="showLanding()">← Volver</button>
+
+  <div class="qr-hint" style="margin-top:1rem">
+    Código actual: <strong>docente2024</strong> — cámbialo en el código fuente (variable <code>TEACHER_CODE</code>)
+  </div>
+</div>
+
+<!-- ══ TEACHER DASHBOARD ══ -->
+<div id="teacher-dash" class="page fade-in hidden">
+  <p class="page-title">Dashboard docente</p>
+  <p class="page-sub" id="dash-sub">PSCT102 · Fundamentos Socioculturales de la Psicología</p>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab('t-overview',this)">Resumen</button>
+    <button class="tab" onclick="showTab('t-unidades',this)">Por unidad</button>
+    <button class="tab" onclick="showTab('t-students',this)">Estudiantes</button>
+    <button class="tab" onclick="showTab('t-rec',this)">Plan trimestral</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <div id="t-overview">
+    <div class="metric-grid" id="dash-metrics"></div>
+    <div style="margin-bottom:1.5rem">
+      <div class="section-title">Nivel general del curso</div>
+      <span class="badge" id="dash-nivel-badge"></span>
+      <div class="nivel-desc" id="dash-nivel-desc"></div>
+    </div>
+    <div style="margin-bottom:1.5rem">
+      <div class="section-title">Promedio por categoría temática</div>
+      <div id="dash-cat-chart"></div>
+    </div>
+    <div class="chart-wrap" style="height:200px">
+      <div class="section-title">Distribución de puntajes</div>
+      <canvas id="dist-chart" role="img" aria-label="Histograma de distribución de puntajes del curso">Distribución de puntajes.</canvas>
+    </div>
+    <div class="chart-wrap" style="height:340px">
+      <div class="section-title">Tasa de acierto por pregunta</div>
+      <canvas id="q-chart" role="img" aria-label="Tasa de acierto por pregunta">Acierto por pregunta.</canvas>
+    </div>
+  </div>
+
+  <!-- TAB 2: POR UNIDAD -->
+  <div id="t-unidades" class="hidden">
+    <div class="info-box"><strong>Nota metodológica:</strong> Las preguntas del diagnóstico cubren contenidos de la Unidad 1 (Kottak, Cap. 2). La proyección para Unidades 2 y 3 se construye a partir del nivel general detectado y los criterios del programa oficial.</div>
+    <div id="unit-detail"></div>
+  </div>
+
+  <!-- TAB 3: ESTUDIANTES -->
+  <div id="t-students" class="hidden">
+    <div id="st-list"></div>
+  </div>
+
+  <!-- TAB 4: PLAN TRIMESTRAL -->
+  <div id="t-rec" class="hidden">
+    <div id="rec-list"></div>
+  </div>
+
+  <button class="btn-secondary" style="margin-top:1rem" onclick="showLanding()">← Cerrar sesión</button>
+</div>
+
+<footer class="site-footer">
+  PSCT102 · Fundamentos Socioculturales de la Psicología · Universidad Autónoma de Chile · Evaluación diagnóstica Unidad 1
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURACIÓN — modifica aquí
+// ══════════════════════════════════════════
+const TEACHER_CODE = 'docente2024'; // ← cambia este código
+const STORAGE_KEY  = 'psct102_diag_v3';
+
+// ══════════════════════════════════════════
+//  PREGUNTAS
+// ══════════════════════════════════════════
+const Qs = [
+  {q:"¿Cómo aprendemos la cultura en la que vivimos?",cat:"Transmisión cultural",u:1,ra:"1.1",opts:["Genéticamente, de nuestros padres","Observando y copiando a la naturaleza","Instintivamente, desde el nacimiento","A través de la enseñanza directa y la experiencia cotidiana"],c:3},
+  {q:"¿Qué papel juegan los símbolos en nuestra cultura?",cat:"Cultura simbólica",u:1,ra:"1.1",opts:["No tienen un papel significativo","Solo se usan en rituales religiosos","Para comunicar ideas y conceptos complejos","Decorativo únicamente"],c:2},
+  {q:"¿De qué manera se comparte la cultura?",cat:"Transmisión cultural",u:1,ra:"1.1",opts:["Mediante interacciones y experiencias compartidas en la sociedad","A través de las redes sociales solamente","A través de libros y películas exclusivamente","Solo dentro de las familias"],c:0},
+  {q:"¿Cuál es la relación entre cultura y naturaleza?",cat:"Cultura y biología",u:1,ra:"1.1",opts:["No están relacionadas","La cultura adapta comportamientos naturales a contextos sociales","La cultura domina y controla la naturaleza","La naturaleza determina la cultura"],c:1},
+  {q:"¿Qué implica que 'la cultura lo abarca todo'?",cat:"Concepto de cultura",u:1,ra:"1.1",opts:["Que está limitada a las tradiciones","Que solo incluye las artes y la educación","Que es exclusiva de sociedades avanzadas","Que incluye todos los aspectos de la vida humana"],c:3},
+  {q:"¿Cómo afecta el cambio en una parte del sistema cultural?",cat:"Sistema cultural",u:1,ra:"1.1",opts:["Solo cambia si es aprobado por todos","No afecta a otras partes","Puede provocar ajustes y cambios en otras áreas","Causa un cambio inmediato en todo"],c:2},
+  {q:"¿Qué indican las características universales en diferentes culturas?",cat:"Universales culturales",u:1,ra:"1.2",opts:["La existencia de rasgos y prácticas compartidos globalmente","La superioridad de ciertas culturas","Que todas las culturas son idénticas","La inmutabilidad de las culturas"],c:0},
+  {q:"¿Qué es el etnocentrismo?",cat:"Relativismo cultural",u:1,ra:"1.2",opts:["La práctica de adoptar elementos de otras culturas","Evaluación de otras culturas desde la perspectiva propia","Estudio de las etnias y culturas","Creencia en la igualdad de todas las culturas"],c:1},
+  {q:"¿Cómo ocurre el cambio cultural?",cat:"Sistema cultural",u:1,ra:"1.1",opts:["Nunca cambia, permanece estática","A través del aislamiento de una cultura","Solo a través de leyes y regulaciones","Mediante difusión, innovación y globalización"],c:3},
+  {q:"Cuando la cultura es 'simbólica', ¿a qué nos referimos?",cat:"Cultura simbólica",u:1,ra:"1.1",opts:["Que utiliza símbolos para comunicar ideas y conceptos","Que solo se entiende a través de rituales complejos","Que se basa en símbolos matemáticos","Que es exclusiva de culturas con escritura"],c:0},
+  {q:"¿Cómo se manifiestan los aspectos materiales e intangibles en la cultura?",cat:"Concepto de cultura",u:1,ra:"1.1",opts:["Los intangibles son menos importantes","Solo los objetos físicos son relevantes","Incluye tanto elementos físicos como intangibles (creencias, valores, idioma)","Se basa únicamente en elementos intangibles"],c:2},
+  {q:"¿Qué estudia la antropología?",cat:"Antropología y psicología",u:1,ra:"1.1",opts:["Solo sociedades antiguas","Los procesos biológicos exclusivamente","La estructura física de humanos modernos","La diversidad cultural y similitudes entre sociedades a lo largo del tiempo"],c:3},
+  {q:"¿Qué estudia la psicología?",cat:"Antropología y psicología",u:1,ra:"1.1",opts:["Los procesos mentales y el comportamiento humano","Los ecosistemas y su impacto en las sociedades","La composición química del cuerpo humano","Las estructuras sociales de animales no humanos"],c:0},
+  {q:"¿Cuál es la relación entre antropología y psicología?",cat:"Antropología y psicología",u:1,ra:"1.1",opts:["La antropología es una rama de la psicología","Ambas exploran el comportamiento humano desde perspectivas distintas","No tienen ninguna relación","La psicología es una subdisciplina de la antropología"],c:1},
+  {q:"¿Qué son los fundamentos socioculturales de la psicología?",cat:"Fundamentos socioculturales",u:1,ra:"1.1",opts:["Los aspectos de la cultura y sociedad que influyen en el comportamiento y pensamiento","Los principios matemáticos que explican las interacciones","Las bases biológicas que determinan el comportamiento","Las leyes físicas que rigen el universo"],c:0},
+  {q:"¿Cómo influyen las creencias culturales en las emociones humanas?",cat:"Fundamentos socioculturales",u:1,ra:"1.2",opts:["Las creencias culturales no tienen impacto en las emociones","Las emociones son universales y no varían entre culturas","Las emociones solo se expresan a través del lenguaje","Las creencias culturales pueden dar diferentes significados a las mismas emociones"],c:3},
+  {q:"¿Cómo contribuye la antropología al entendimiento de las terapias psicológicas?",cat:"Antropología y psicología",u:1,ra:"1.1",opts:["Provee medicinas alternativas","Sustituye a la psicología clínica","Ofrece perspectivas sobre cómo el contexto cultural afecta la salud mental","Ninguna de las anteriores"],c:2},
+  {q:"¿Puede el lenguaje influir en nuestra percepción del yo y de los otros?",cat:"Fundamentos socioculturales",u:1,ra:"1.1",opts:["Solo en culturas no occidentales","Sí, ya que el lenguaje estructura nuestro pensamiento y percepción","No, el lenguaje no tiene relación con la percepción del yo","Únicamente en el contexto de la psicoterapia"],c:1},
+  {q:"¿En qué medida el contexto cultural influye en la definición de normalidad?",cat:"Relativismo cultural",u:1,ra:"1.2",opts:["Solo afecta las prácticas de crianza","No tiene impacto, estas definiciones son universales","Únicamente en contextos clínicos","Varía significativamente, reflejando la diversidad de normas y valores culturales"],c:3}
+];
+
+const LETTERS = ['A','B','C','D'];
+
+const UNIDADES = {
+  1:{nombre:"Unidad 1: La cultura y sus dimensiones conceptuales",horas:"24h presenciales · 32h autónomas",ra:"Explica los fundamentos teóricos de la cultura, ejemplifica fenómenos de diversidad, relativismo cultural y etnocentrismo, y plantea discusiones críticas sobre diversidad cultural.",eval:"Evaluación Regular 1 (prueba escrita, 25%) + Talleres de clase (25%)",bib:"Kottak, C. (2011) Antropología Cultural — lectura base del diagnóstico",ucls:"u1",bcls:"badge-u1"},
+  2:{nombre:"Unidad 2: Organización e interacción social",horas:"24h presenciales · 32h autónomas",ra:"Relaciona las categorías que estructuran la sociedad contemporánea, explica género y cultura, y establece la relación entre sistemas valóricos y organización social.",eval:"Investigación bibliográfica-audiovisual (25%) + Talleres de clase (25%)",bib:"Berger & Luckmann (2003); Lamas (2013); García (2011)",ucls:"u2",bcls:"badge-u2"},
+  3:{nombre:"Unidad 3: La sociedad contemporánea y sus complejidades",horas:"24h presenciales · 32h autónomas",ra:"Emite juicios críticos sobre la sociedad occidental contemporánea, analiza el impacto de la globalización en los sujetos y relaciona movimientos sociales y cambio.",eval:"Monografía grupal — Método de casos (25%) + Talleres de clase (25%)",bib:"Beck (2008); Bauman (2015); Araujo (2009); Pérez (2009)",ucls:"u3",bcls:"badge-u3"}
+};
+
+// ══════════════════════════════════════════
+//  STORAGE — localStorage como fallback
+// ══════════════════════════════════════════
+let allResults = [];
+
+async function loadResults() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    allResults = raw ? JSON.parse(raw) : [];
+  } catch(e) { allResults = []; }
+}
+async function saveResults() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allResults)); } catch(e) {}
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+let stAnswers = new Array(Qs.length).fill(null);
+
+function showLanding() {
+  ['landing','student-view','student-results','teacher-login','teacher-dash'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById('landing').classList.remove('hidden');
+  stAnswers = new Array(Qs.length).fill(null);
+}
+
+function goStudent() {
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('student-view').classList.remove('hidden');
+  buildStudentQuiz();
+  window.scrollTo(0,0);
+}
+
+function goTeacher() {
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('teacher-login').classList.remove('hidden');
+  document.getElementById('t-pass').value = '';
+  document.getElementById('t-err').style.display = 'none';
+  window.scrollTo(0,0);
+}
+
+async function checkTeacher() {
+  if (document.getElementById('t-pass').value === TEACHER_CODE) {
+    document.getElementById('teacher-login').classList.add('hidden');
+    await loadResults();
+    renderDashboard();
+    document.getElementById('teacher-dash').classList.remove('hidden');
+    window.scrollTo(0,0);
+  } else {
+    document.getElementById('t-err').style.display = 'block';
+  }
+}
+
+function showTab(id, btn) {
+  ['t-overview','t-unidades','t-students','t-rec'].forEach(t =>
+    document.getElementById(t).classList.add('hidden')
+  );
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════
+function buildStudentQuiz() {
+  const c = document.getElementById('st-questions');
+  c.innerHTML = '';
+  Qs.forEach((q, qi) => {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = `
+      <div class="q-num">
+        Pregunta ${qi+1} de ${Qs.length}
+        <span class="q-cat-pill">${q.cat}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((o,oi) => `
+          <div class="option" id="opt-${qi}-${oi}" onclick="selOpt(${qi},${oi})">
+            <span class="option-letter">${LETTERS[oi]}</span>
+            <span>${o}</span>
+          </div>`).join('')}
+      </div>`;
+    c.appendChild(d);
+  });
+}
+
+function selOpt(qi, oi) {
+  stAnswers[qi] = oi;
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(`opt-${qi}-${i}`);
+    if (el) el.classList.remove('selected');
+  }
+  document.getElementById(`opt-${qi}-${oi}`).classList.add('selected');
+  const n = stAnswers.filter(a => a !== null).length;
+  document.getElementById('st-ans-count').textContent = n;
+  document.getElementById('st-prog').style.width = Math.round(n/Qs.length*100) + '%';
+}
+
+async function submitStudent() {
+  if (stAnswers.filter(a => a === null).length > 0) {
+    document.getElementById('st-warn').style.display = 'block';
+    return;
+  }
+  document.getElementById('st-warn').style.display = 'none';
+  const name = document.getElementById('st-name').value.trim() || 'Estudiante sin nombre';
+  let correct = 0;
+  const catMap = {};
+  Qs.forEach((q,i) => {
+    if (!catMap[q.cat]) catMap[q.cat] = {t:0, c:0};
+    catMap[q.cat].t++;
+    if (stAnswers[i] === q.c) { correct++; catMap[q.cat].c++; }
+  });
+  const pct = Math.round(correct/Qs.length*100);
+  const record = {name, correct, pct, answers:[...stAnswers], catMap, ts:Date.now()};
+  await loadResults();
+  allResults.push(record);
+  await saveResults();
+  showStudentResults(record);
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+//  STUDENT RESULTS
+// ══════════════════════════════════════════
+function showStudentResults(r) {
+  document.getElementById('student-view').classList.add('hidden');
+  document.getElementById('student-results').classList.remove('hidden');
+  document.getElementById('sr-title').textContent = `Resultados de ${r.name}`;
+  document.getElementById('sr-c').textContent = r.correct;
+
+  const ri = document.getElementById('sr-i'); ri.textContent = Qs.length - r.correct;
+  const rp = document.getElementById('sr-p'); rp.textContent = r.pct + '%';
+  const rc = document.getElementById('sr-c');
+
+  if (r.pct >= 70) { rp.className = 'm-value good'; rc.className = 'm-value good'; }
+  else if (r.pct >= 50) { rp.className = 'm-value mid'; }
+  else { rp.className = 'm-value low'; }
+
+  let nivel, cls, desc;
+  if (r.pct >= 70) {
+    nivel = 'Nivel alto'; cls = 'badge badge-alto';
+    desc = 'Tienes buenos conocimientos previos sobre cultura, etnocentrismo y la relación entre antropología y psicología. Estás bien preparado/a para la Unidad 1 de PSCT102. Se espera que puedas profundizar y aplicar estos conceptos durante el semestre.';
+  } else if (r.pct >= 50) {
+    nivel = 'Nivel medio'; cls = 'badge badge-medio';
+    desc = 'Tienes una base inicial. Hay conceptos que ya manejas, pero otros como relativismo cultural y fundamentos socioculturales requieren mayor atención. El curso PSCT102 te ayudará a consolidarlos progresivamente.';
+  } else {
+    nivel = 'Nivel de inicio'; cls = 'badge badge-inicio';
+    desc = 'La mayoría de estos temas son nuevos para ti, lo cual es completamente válido en una evaluación diagnóstica de primer nivel. Durante el semestre construirás estas bases desde el principio con el apoyo del/la docente y la bibliografía del programa.';
+  }
+  document.getElementById('sr-badge').textContent = nivel;
+  document.getElementById('sr-badge').className = cls;
+  document.getElementById('sr-desc').textContent = desc;
+
+  const ch = document.getElementById('sr-chart'); ch.innerHTML = '';
+  Object.entries(r.catMap).forEach(([cat, d]) => {
+    const p = Math.round(d.c/d.t*100);
+    const col = p >= 70 ? '#1D9E75' : p >= 50 ? '#BA7517' : '#A32D2D';
+    ch.innerHTML += `<div class="bar-row">
+      <div class="bar-label">${cat}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${col}">
+        <span class="bar-val">${p}%</span>
+      </div></div>
+    </div>`;
+  });
+
+  const det = document.getElementById('sr-detail'); det.innerHTML = '';
+  Qs.forEach((q,i) => {
+    const ok = r.answers[i] === q.c;
+    det.innerHTML += `<div class="review-item">
+      <span class="r-icon ${ok?'ok':'no'}">${ok?'✓':'✗'}</span>
+      <div>
+        <div class="r-text">${q.q}</div>
+        <div class="r-meta">${ok ? 'Correcta' : 'Tu respuesta: ' + LETTERS[r.answers[i]] + ' · Correcta: ' + LETTERS[q.c]} · ${q.cat} · RA ${q.ra}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+let distChart = null, qChart = null;
+
+function renderDashboard() {
+  if (!allResults.length) {
+    document.getElementById('dash-sub').textContent = 'PSCT102 · Sin respuestas registradas aún';
+    document.getElementById('dash-metrics').innerHTML = `
+      <div style="grid-column:1/-1" class="empty-state">
+        <div class="e-icon">📋</div>
+        <p>Ningún estudiante ha completado la evaluación todavía.<br>Comparte la URL o el QR con tu curso para comenzar.</p>
+      </div>`;
+    return;
+  }
+
+  const n = allResults.length;
+  const avg = Math.round(allResults.reduce((s,r) => s+r.pct, 0) / n);
+  const alto = allResults.filter(r => r.pct >= 70).length;
+  const inicio = allResults.filter(r => r.pct < 50).length;
+  const medio = allResults.filter(r => r.pct >= 50 && r.pct < 70).length;
+
+  document.getElementById('dash-sub').textContent =
+    `PSCT102 · ${n} estudiante${n>1?'s':''} evaluado${n>1?'s':''} · Diagnóstico Unidad 1`;
+
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric"><div class="m-label">Estudiantes</div><div class="m-value">${n}</div></div>
+    <div class="metric"><div class="m-label">Promedio</div><div class="m-value ${avg>=70?'good':avg>=50?'mid':'low'}">${avg}%</div></div>
+    <div class="metric"><div class="m-label">Nivel alto</div><div class="m-value good">${alto}</div></div>
+    <div class="metric"><div class="m-label">Nivel inicio</div><div class="m-value ${inicio>0?'low':''}">${inicio}</div></div>`;
+
+  // Categorías
+  const catTotals = {};
+  allResults.forEach(r => {
+    Object.entries(r.catMap).forEach(([cat,d]) => {
+      if (!catTotals[cat]) catTotals[cat] = {t:0, c:0};
+      catTotals[cat].t += d.t; catTotals[cat].c += d.c;
+    });
+  });
+
+  const dcc = document.getElementById('dash-cat-chart'); dcc.innerHTML = '';
+  Object.entries(catTotals).forEach(([cat,d]) => {
+    const p = Math.round(d.c/d.t*100);
+    const col = p >= 70 ? '#1D9E75' : p >= 50 ? '#BA7517' : '#A32D2D';
+    dcc.innerHTML += `<div class="bar-row">
+      <div class="bar-label">${cat}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${col}">
+        <span class="bar-val">${p}%</span>
+      </div></div>
+    </div>`;
+  });
+
+  const weakCats = Object.entries(catTotals).filter(([,d]) => Math.round(d.c/d.t*100)<60).map(([c])=>c);
+  const strongCats = Object.entries(catTotals).filter(([,d]) => Math.round(d.c/d.t*100)>=75).map(([c])=>c);
+
+  // Nivel del curso
+  let nivel, cls, desc;
+  if (avg >= 70) {
+    nivel='Nivel alto'; cls='badge badge-alto';
+    desc='El curso llega con buena base conceptual sobre cultura. Puedes avanzar al ritmo normal del syllabus e incorporar actividades de mayor complejidad analítica desde la primera semana.';
+  } else if (avg >= 50) {
+    nivel='Nivel medio'; cls='badge badge-medio';
+    desc='El curso tiene una base parcial. Se recomienda iniciar con activación de conocimientos y clarificar los conceptos con menor rendimiento antes de avanzar a los contenidos de las Unidades 2 y 3.';
+  } else {
+    nivel='Nivel de inicio'; cls='badge badge-inicio';
+    desc='La mayoría del curso llega sin conocimientos previos formales. Se sugiere una introducción sistemática desde los conceptos básicos, con mayor tiempo para la Unidad 1 antes de conectar con las unidades siguientes.';
+  }
+  document.getElementById('dash-nivel-badge').textContent = nivel;
+  document.getElementById('dash-nivel-badge').className = cls;
+  document.getElementById('dash-nivel-desc').textContent = desc;
+
+  // Histograma
+  const bins = [0,0,0,0,0];
+  allResults.forEach(r => { bins[Math.min(4, Math.floor(r.pct/20))]++; });
+  if (distChart) distChart.destroy();
+  distChart = new Chart(document.getElementById('dist-chart'), {
+    type: 'bar',
+    data: {
+      labels: ['0–19%','20–39%','40–59%','60–79%','80–100%'],
+      datasets: [{
+        label: 'Estudiantes', data: bins,
+        backgroundColor: ['#F09595','#F09595','#EF9F27','#5DCAA5','#1D9E75'],
+        borderRadius: 5, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9C9A92' }, grid: { color: 'rgba(0,0,0,.04)' } },
+        x: { ticks: { color: '#9C9A92' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Acierto por pregunta
+  const qAcc = Qs.map((_,i) => Math.round(allResults.filter(r => r.answers[i]===Qs[i].c).length/n*100));
+  if (qChart) qChart.destroy();
+  qChart = new Chart(document.getElementById('q-chart'), {
+    type: 'bar',
+    data: {
+      labels: Qs.map((_,i) => `P${i+1}`),
+      datasets: [{
+        label: '% acierto', data: qAcc,
+        backgroundColor: qAcc.map(v => v>=70?'#1D9E75':v>=50?'#EF9F27':'#F09595'),
+        borderRadius: 3, borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.parsed.x}% de acierto · ${Qs[c.dataIndex].cat}` } }
+      },
+      scales: {
+        x: { beginAtZero: true, max: 100, ticks: { callback: v => v+'%', color: '#9C9A92' }, grid: { color: 'rgba(0,0,0,.04)' } },
+        y: { ticks: { color: '#9C9A92', font: { size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── POR UNIDAD ──
+  const ud = document.getElementById('unit-detail'); ud.innerHTML = '';
+  [1,2,3].forEach(ui => {
+    const info = UNIDADES[ui];
+    let proy = '', pyClass = '';
+    if (ui===1) {
+      pyClass = '';
+      if (avg>=70) proy=`El curso tiene buena base. Puedes avanzar directamente a identidad, etnocentrismo e interculturalidad con profundidad analítica.${weakCats.length?' Refuerza especialmente: '+weakCats.join(', ')+'.':''}`;
+      else if (avg>=50) proy=`Base parcial detectada. Dedica las primeras 2 sesiones a consolidar ${weakCats.slice(0,2).join(' y ')||'cultura simbólica y relativismo'} antes de avanzar a diversidad cultural e interculturalidad. Usa Kottak Cap. 1-2 como lectura previa.`;
+      else proy=`El curso llega sin base sólida. Planifica 3 sesiones introductorias (Kottak Cap. 1-2) antes de abordar diversidad cultural. Considera una guía de lectura guiada para que los estudiantes lleguen más preparados a clases.`;
+    } else if (ui===2) {
+      pyClass = 'u2p';
+      if (avg>=70) proy=`La base conceptual es adecuada para conectar con construcción social de la realidad (Berger & Luckmann) y psicología cultural. Activa reflexión sobre género desde experiencias propias antes de la clase expositiva.`;
+      else proy=`Al llegar a la Unidad 2, retoma brevemente los conceptos de cultura y sociedad como andamiaje antes de introducir estratificación y género. La investigación bibliográfica (25%) puede usarse para nivelar rezagos de la Unidad 1.`;
+    } else {
+      pyClass = 'u3p';
+      if (avg>=50) proy=`La Unidad 3 requiere juicios críticos y síntesis. Con la base actual, el curso podrá abordarla si las Unidades 1 y 2 se consolidan. La monografía grupal (25%) es la principal evidencia de pensamiento crítico — prepara a los estudiantes desde antes.`;
+      else proy=`Con nivel de inicio diagnóstico, la Unidad 3 es la más desafiante. Desarrolla habilidades argumentativas durante las Unidades 1 y 2 (talleres, debates, análisis de casos) para que el curso llegue con herramientas analíticas a globalización y conflicto social.`;
+    }
+    ud.innerHTML += `<div class="unit-card ${info.ucls}">
+      <span class="badge ${info.bcls}">Unidad ${ui}</span>
+      <div class="unit-title">${info.nombre}</div>
+      <div class="unit-meta">${info.horas}</div>
+      <div class="unit-field"><strong>Resultado de aprendizaje:</strong> ${info.ra}</div>
+      <div class="unit-field"><strong>Evaluaciones:</strong> ${info.eval}</div>
+      <div class="unit-field"><strong>Bibliografía clave:</strong> ${info.bib}</div>
+      <div class="unit-proyeccion ${pyClass}"><strong>📌 Proyección basada en diagnóstico:</strong> ${proy}</div>
+    </div>`;
+  });
+
+  // ── LISTA ESTUDIANTES ──
+  const sl = document.getElementById('st-list'); sl.innerHTML = '';
+  if (!allResults.length) { sl.innerHTML = '<div class="empty-state"><p>Sin registros aún.</p></div>'; return; }
+  [...allResults].sort((a,b) => b.pct - a.pct).forEach(r => {
+    const bcls = r.pct>=70?'badge-alto':r.pct>=50?'badge-medio':'badge-inicio';
+    const blbl = r.pct>=70?'Alto':r.pct>=50?'Medio':'Inicio';
+    const date = new Date(r.ts).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    sl.innerHTML += `<div class="st-row">
+      <div><div class="st-name">${r.name}</div><div class="st-meta">${r.correct}/19 correctas · ${date}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="st-pct">${r.pct}%</span>
+        <span class="badge ${bcls}" style="margin:0">${blbl}</span>
+      </div>
+    </div>`;
+  });
+
+  // ── RECOMENDACIONES ──
+  const rl = document.getElementById('rec-list'); rl.innerHTML = '';
+  const recs = [];
+
+  recs.push({cls:'', icon:'📅', titulo:'Semana 1–2 · Activación inicial',
+    texto: avg<50
+      ? `El ${Math.round(inicio/n*100)}% del curso llega con nivel de inicio. Asigna Kottak Cap. 1-2 como lectura previa a la primera clase. Usa la segunda sesión para discutir en grupos pequeños antes de la exposición.`
+      : `La mayoría del curso llega con base parcial o sólida. Inicia con una dinámica de lluvia de ideas sobre "¿qué es la cultura?" y ajusta el énfasis de las primeras sesiones según el diagnóstico.`});
+
+  if (weakCats.length)
+    recs.push({cls:'warn', icon:'⚠️', titulo:'Contenidos a priorizar — Unidad 1',
+      texto:`Las categorías con menor acierto son: ${weakCats.join(', ')}. Planifica actividades de refuerzo: análisis de casos de etnocentrismo en medios actuales chilenos, o ejercicios de identificación de elementos simbólicos para anclar conceptos abstractos en experiencias concretas.`});
+
+  if (strongCats.length)
+    recs.push({cls:'ok', icon:'🚀', titulo:'Conceptos con base sólida',
+      texto:`Las categorías con buen rendimiento son: ${strongCats.join(', ')}. Úsalas como punto de entrada para conectar con contenidos más complejos. Los estudiantes con nivel alto pueden asumir roles de facilitadores en los talleres grupales.`});
+
+  if (inicio > 0)
+    recs.push({cls:'warn', icon:'👥', titulo:`Atención diferenciada · ${inicio} estudiante${inicio>1?'s':''} nivel de inicio`,
+      texto:`Considera asignar lecturas guiadas adicionales (Gómez Pellón — OCW Cantabria, disponible en bibliografía electrónica del programa) y revisar el avance de este grupo en los talleres de las primeras semanas antes de la Evaluación Regular 1 (25%).`});
+
+  recs.push({cls:'', icon:'📝', titulo:'Evaluación Regular 1 (25%) · Prueba escrita',
+    texto:`Incluye al menos un ítem por cada criterio de evaluación (1.1, 1.2, 1.3). Los conceptos de relativismo cultural, etnocentrismo e interculturalidad son los que más requieren verificación formal al cierre de la Unidad 1.`});
+
+  recs.push({cls:'', icon:'🔍', titulo:'Investigación bibliográfica-audiovisual (25%) · Unidad 2',
+    texto:`Anticipa la reflexión sobre organización social y género desde la Unidad 1 con discusiones breves en aula. Esto reduce la carga cognitiva al llegar a Berger & Luckmann y prepara mejor el trabajo de investigación de la Unidad 2.`});
+
+  recs.push({cls:'ok', icon:'🏆', titulo:'Monografía grupal — Método de casos (25%) · Unidad 3',
+    texto:`Introduce desde la Unidad 1 pequeños análisis de caso en los talleres (RA 1.3). El hábito de relacionar teoría con realidad contingente es clave para que la monografía no llegue como novedad metodológica en la Unidad 3.`});
+
+  rl.innerHTML = recs.map(r => `
+    <div class="rec-item ${r.cls}">
+      <span class="rec-icon">${r.icon}</span>
+      <div>
+        <div class="rec-title">${r.titulo}</div>
+        <div class="rec-body">${r.texto}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── INIT ──
+showLanding();
+</script>
+
+</body>
+</html>
